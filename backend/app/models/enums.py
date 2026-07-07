@@ -1,0 +1,34 @@
+from enum import Enum
+
+
+class WorkspaceStatus(str, Enum):
+    NEW = "NEW"
+    ACTIVE = "ACTIVE"
+    COMPLETED = "COMPLETED"
+    ARCHIVED = "ARCHIVED"
+
+
+class DocumentType(str, Enum):
+    RFP = "RFP"
+    CLARIFICATION = "CLARIFICATION"
+    CONTRACT = "CONTRACT"
+    PROPOSAL = "PROPOSAL"
+    COMPANY_PROFILE = "COMPANY_PROFILE"
+    METHODOLOGY = "METHODOLOGY"
+    PRICING_GUIDELINE = "PRICING_GUIDELINE"
+    CERTIFICATION = "CERTIFICATION"
+    CASE_STUDY = "CASE_STUDY"
+    OTHER = "OTHER"
+
+
+class ApprovalStatus(str, Enum):
+    DRAFT = "DRAFT"
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+
+
+class ReportType(str, Enum):
+    PROPOSAL = "PROPOSAL"
+    EXECUTIVE_SUMMARY = "EXECUTIVE_SUMMARY"
+    ANALYSIS = "ANALYSIS"

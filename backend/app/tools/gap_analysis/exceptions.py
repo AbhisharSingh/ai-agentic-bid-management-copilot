@@ -1,0 +1,2 @@
+class GapAnalysisError(RuntimeError):
+    pass

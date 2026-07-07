@@ -1,0 +1,2 @@
+class OpportunityScoreError(RuntimeError):
+    pass

@@ -1,0 +1,2 @@
+class ComplianceError(RuntimeError):
+    pass

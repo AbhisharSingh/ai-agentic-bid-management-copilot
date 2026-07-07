@@ -1,0 +1,2 @@
+class RFPAnalysisError(RuntimeError):
+    pass

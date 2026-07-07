@@ -1,0 +1,2 @@
+class RiskAnalysisError(RuntimeError):
+    pass

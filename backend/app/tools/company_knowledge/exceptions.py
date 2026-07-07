@@ -1,0 +1,2 @@
+class CompanyKnowledgeError(RuntimeError):
+    pass
