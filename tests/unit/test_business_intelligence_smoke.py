@@ -19,8 +19,12 @@ from backend.app.tools.company_knowledge import CompanyKnowledgeService, create_
 from backend.app.tools.compliance import create_compliance_tool
 from backend.app.tools.gap_analysis import create_gap_tool
 from backend.app.tools.opportunity import create_opportunity_tool
+from backend.app.tools.pricing import create_pricing_tool
+from backend.app.tools.proposal import create_proposal_tool
+from backend.app.tools.report_generator import create_report_tool
 from backend.app.tools.rfp_analysis import create_rfp_tool
 from backend.app.tools.risk import create_risk_tool
+from backend.app.tools.clarification import create_clarification_tool
 
 
 class FakeIngestionVectorRepository:
@@ -108,6 +112,42 @@ def build_business_registry() -> ToolRegistry:
             produced_outputs=["opportunity_score"],
         ),
         create_opportunity_tool(),
+    )
+    registry.register(
+        ToolSpec(
+            name="pricing_tool",
+            description="Pricing",
+            required_inputs=["workspace_id", "opportunity_score", "risk_report"],
+            produced_outputs=["pricing_estimate", "explainability"],
+        ),
+        create_pricing_tool(),
+    )
+    registry.register(
+        ToolSpec(
+            name="proposal_tool",
+            description="Proposal",
+            required_inputs=["workspace_id", "rfp_summary", "compliance_matrix", "risk_report", "pricing_estimate"],
+            produced_outputs=["proposal_draft", "explainability"],
+        ),
+        create_proposal_tool(),
+    )
+    registry.register(
+        ToolSpec(
+            name="clarification_tool",
+            description="Clarifications",
+            required_inputs=["workspace_id", "rfp_summary", "compliance_matrix", "gap_analysis", "risk_report"],
+            produced_outputs=["clarification_questions"],
+        ),
+        create_clarification_tool(),
+    )
+    registry.register(
+        ToolSpec(
+            name="report_tool",
+            description="Reports",
+            required_inputs=["workspace_id", "rfp_summary"],
+            produced_outputs=["report_bundle", "explainability"],
+        ),
+        create_report_tool(),
     )
     return registry
 
@@ -245,6 +285,123 @@ Submission Deadline: 30 September 2026
             self.assertIsNotNone(state.business_analysis.risk_report)
             self.assertIsNotNone(state.business_analysis.opportunity_score)
             self.assertEqual(state.execution.status, "tool_execution_complete")
+
+    def test_proposal_decision_engine_smoke(self) -> None:
+        manager = StateManager()
+        state = manager.create_initial_state(
+            workspace_id="workspace-1",
+            session_id="proposal-decision-smoke",
+            user_query="Generate pricing, proposal, clarifications, and reports",
+        )
+        state = manager.merge_state(
+            state,
+            {
+                "planning": {
+                    "pending_steps": [
+                        "pricing_tool",
+                        "proposal_tool",
+                        "clarification_tool",
+                        "report_tool",
+                    ],
+                    "current_step": "pricing_tool",
+                },
+                "tool_execution": {
+                    "selected_tool": "pricing_tool",
+                    "tool_input": {
+                        "workspace_id": "workspace-1",
+                        "pricing_guidelines": {
+                            "role_daily_rate": {
+                                "Program Manager": 22000,
+                                "Solution Architect": 26000,
+                                "Business Analyst": 15000,
+                                "Application Engineer": 17000,
+                                "Data Engineer": 19000,
+                                "DevOps Engineer": 19000,
+                                "QA Engineer": 13000,
+                                "Support Engineer": 12000,
+                            },
+                            "default_margin": 0.24,
+                        },
+                        "output_formats": ["markdown", "json"],
+                    },
+                },
+                "business_analysis": {
+                    "rfp_summary": {
+                        "client": "ABC Bank",
+                        "project_name": "Core Banking Cloud Migration",
+                        "timeline": "24 weeks",
+                        "deliverables": ["Cloud migration plan", "Cutover report"],
+                        "source_document": "abc_bank_rfp.md",
+                    },
+                    "compliance_matrix": {
+                        "overall_compliance_score": 84.0,
+                        "requirements": [
+                            {
+                                "requirement": "ISO27001 certification",
+                                "status": "MET",
+                                "evidence": ["technova_company_profile.md#chunk-1"],
+                                "missing_evidence": [],
+                            },
+                            {
+                                "requirement": "24x7 support",
+                                "status": "PARTIAL",
+                                "evidence": ["banking_cloud_case_study.md#chunk-2"],
+                                "missing_evidence": ["Support escalation matrix"],
+                            },
+                        ],
+                    },
+                    "gap_analysis": {
+                        "gaps": [
+                            {
+                                "requirement": "Support escalation matrix",
+                                "severity": "MEDIUM",
+                                "impact": "Needed for operations readiness",
+                                "recommendation": "Confirm detailed support model",
+                            }
+                        ]
+                    },
+                    "risk_report": {
+                        "overall_risk_score": 2.4,
+                        "overall_risk_level": "MEDIUM",
+                        "categories": [
+                            {
+                                "name": "Timeline Risk",
+                                "level": "MEDIUM",
+                                "reasoning": "Delivery schedule is tight",
+                                "recommendation": "Use phased milestones",
+                            }
+                        ],
+                    },
+                    "opportunity_score": {
+                        "overall_opportunity_score": 79.0,
+                        "recommendation": "GO",
+                        "confidence": 0.82,
+                    },
+                },
+                "retrieval": {
+                    "retrieved_chunks": [
+                        {
+                            "text": "TechNova pricing and delivery evidence.",
+                            "source_doc": "internal_pricing_guidelines.md",
+                            "citation": "internal_pricing_guidelines.md#chunk-1",
+                        }
+                    ]
+                },
+            },
+        )
+
+        executor = ToolExecutorNode(build_business_registry())
+        while state.tool_execution.selected_tool:
+            state = executor.run(state)
+            if state.execution.errors:
+                break
+
+        self.assertEqual(state.execution.errors, [])
+        self.assertIsNotNone(state.business_analysis.pricing_estimate)
+        self.assertIsNotNone(state.business_analysis.proposal_draft)
+        self.assertIsNotNone(state.business_analysis.clarification_questions)
+        self.assertIsNotNone(state.business_analysis.report_bundle)
+        self.assertEqual(state.execution.status, "tool_execution_complete")
 
 
 if __name__ == "__main__":

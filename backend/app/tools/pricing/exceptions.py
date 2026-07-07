@@ -1,0 +1,2 @@
+class PricingEstimationError(RuntimeError):
+    pass

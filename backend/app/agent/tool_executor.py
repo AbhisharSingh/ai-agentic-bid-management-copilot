@@ -21,6 +21,8 @@ TOOL_PREREQUISITES: dict[str, list[str]] = {
     "opportunity_tool": ["compliance_matrix", "risk_report"],
     "pricing_tool": ["opportunity_score"],
     "proposal_tool": ["pricing_estimate"],
+    "clarification_tool": ["rfp_summary", "compliance_matrix", "gap_analysis", "risk_report"],
+    "report_tool": ["rfp_summary"],
 }
 
 
@@ -32,6 +34,9 @@ BUSINESS_OUTPUT_FIELDS = {
     "opportunity_score",
     "pricing_estimate",
     "proposal_draft",
+    "clarification_questions",
+    "report_bundle",
+    "explainability",
 }
 
 RETRIEVAL_OUTPUT_FIELDS = {

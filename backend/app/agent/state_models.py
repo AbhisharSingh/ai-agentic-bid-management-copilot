@@ -55,6 +55,9 @@ class BusinessAnalysisState(StateBaseModel):
     opportunity_score: Optional[dict[str, Any]] = None
     pricing_estimate: Optional[dict[str, Any]] = None
     proposal_draft: Optional[dict[str, Any]] = None
+    clarification_questions: Optional[dict[str, Any]] = None
+    report_bundle: Optional[dict[str, Any]] = None
+    explainability: Optional[dict[str, Any]] = None
 
 
 class MemoryState(StateBaseModel):

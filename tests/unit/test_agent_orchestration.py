@@ -217,12 +217,33 @@ class AgentOrchestrationTest(unittest.TestCase):
             ],
         )
 
+    def test_planner_creates_ordered_clarification_execution_plan(self) -> None:
+        planned = self._plan_for_query("Generate clarification questions")
+
+        self.assertEqual(planned.planning.intent, "clarification")
+        self.assertEqual(
+            planned.planning.pending_steps,
+            [
+                "rfp_tool",
+                "knowledge_tool",
+                "compliance_tool",
+                "gap_tool",
+                "risk_tool",
+                "clarification_tool",
+            ],
+        )
+
     def test_tool_registry_contains_placeholder_tools(self) -> None:
         registry = create_default_tool_registry()
 
         self.assertIn("rfp_tool", registry.names())
         self.assertIn("memory_tool", registry.names())
-        self.assertEqual(len(registry.names()), 10)
+        self.assertIn("pricing_tool", registry.names())
+        self.assertIn("proposal_tool", registry.names())
+        self.assertIn("clarification_tool", registry.names())
+        self.assertIn("report_tool", registry.names())
+        self.assertIn("explainability_tool", registry.names())
+        self.assertEqual(len(registry.names()), 12)
 
     def test_tool_executor_executes_mock_tool_and_updates_state(self) -> None:
         registry = ToolRegistry()
@@ -354,7 +375,7 @@ class AgentOrchestrationTest(unittest.TestCase):
         final_state = workflow.run(self.state)
 
         self.assertEqual(final_state.execution.status, "completed")
-        self.assertIn("orchestration step completed", final_state.output.final_response)
+        self.assertIn("completed successfully", final_state.output.final_response)
         self.assertEqual(final_state.planning.completed_steps, ["rfp_tool"])
 
     def test_graph_builder_compiles(self) -> None:

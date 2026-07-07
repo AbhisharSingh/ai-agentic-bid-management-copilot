@@ -1,0 +1,2 @@
+class ExplainabilityError(RuntimeError):
+    pass

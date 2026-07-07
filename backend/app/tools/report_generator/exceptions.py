@@ -1,0 +1,2 @@
+class ReportGenerationError(RuntimeError):
+    pass

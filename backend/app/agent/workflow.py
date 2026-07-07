@@ -72,10 +72,7 @@ class Workflow:
         if state.output.final_response:
             final_response = state.output.final_response
         elif state.execution.status == "tool_execution_complete":
-            final_response = (
-                "The requested orchestration step completed. Business tool logic "
-                "is still placeholder-only for this milestone."
-            )
+            final_response = "The requested orchestration step completed successfully."
         elif state.execution.errors:
             final_response = "The orchestration workflow stopped because an error occurred."
         elif state.execution.iteration_count >= state.execution.max_iterations:

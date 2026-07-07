@@ -2,7 +2,7 @@
 
 ## Current Milestone
 
-Business Intelligence Engine completed for analysis tools only.
+Proposal & Decision Engine completed with pricing, proposal, report, clarification, and explainability tools.
 
 ## Completed Modules
 
@@ -27,12 +27,14 @@ Business Intelligence Engine completed for analysis tools only.
 - Gap Analysis Tool
 - Risk Tool
 - Opportunity Score Tool
-
-## Remaining Modules
-
 - Pricing Tool
 - Proposal Tool
 - Report Generator
+- Clarification Question Generator
+- Explainability Layer
+
+## Remaining Modules
+
 - FastAPI APIs
 - Streamlit UI
 - Langfuse
@@ -61,7 +63,7 @@ Business Intelligence Engine completed for analysis tools only.
 
 ## Known Issues
 
-- Pricing, proposal, report, and memory tools are still placeholders and contain no business logic.
+- Memory tool remains placeholder and contains no business logic.
 - Local test runs show non-failing environment warnings from urllib3/LibreSSL and LangGraph deprecation messaging.
 - Python runtime in the local virtual environment is 3.9, while the specification targets Python 3.11+.
 - Company knowledge seeding requires Ollama with `nomic-embed-text` available before runtime Environment Check reports company knowledge as ready.
@@ -79,4 +81,4 @@ Business Intelligence Engine completed for analysis tools only.
 
 ## Next Milestone
 
-Implement the Pricing Tool after confirming Opportunity Score returns `GO`.
+Implement FastAPI, Streamlit, Langfuse, and integration test milestones.

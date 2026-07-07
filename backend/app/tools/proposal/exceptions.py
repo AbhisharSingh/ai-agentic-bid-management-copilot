@@ -1,0 +1,2 @@
+class ProposalGenerationError(RuntimeError):
+    pass

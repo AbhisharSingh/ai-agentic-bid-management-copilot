@@ -60,7 +60,24 @@ TOOL_PLANS: dict[str, list[str]] = {
         "pricing_tool",
         "proposal_tool",
     ],
-    "report": ["report_tool"],
+    "clarification": [
+        "rfp_tool",
+        "knowledge_tool",
+        "compliance_tool",
+        "gap_tool",
+        "risk_tool",
+        "clarification_tool",
+    ],
+    "report": [
+        "rfp_tool",
+        "knowledge_tool",
+        "compliance_tool",
+        "gap_tool",
+        "risk_tool",
+        "opportunity_tool",
+        "report_tool",
+    ],
+    "explainability": ["explainability_tool"],
     "memory": ["memory_tool"],
 }
 
@@ -107,10 +124,7 @@ class PlannerNode:
             return ExecutionPlan(
                 intent=state.planning.intent or "tool_complete",
                 can_respond_immediately=True,
-                response=(
-                    "The requested orchestration step completed. Business tool logic "
-                    "is still placeholder-only for this milestone."
-                ),
+                response="The requested orchestration step completed successfully.",
                 reason="Tool execution completed.",
             )
 
@@ -150,6 +164,9 @@ class PlannerNode:
             "opportunity",
             "pricing",
             "proposal",
+            "clarification",
+            "report",
+            "explainability",
         } and not environment_status.rfp_available:
             return ExecutionPlan(
                 intent="rfp_missing",
@@ -165,7 +182,7 @@ class PlannerNode:
                 response=(
                     "I am not sure which bid workflow to run yet. Please ask for an RFP "
                     "summary, knowledge lookup, compliance check, risk review, pricing, "
-                    "proposal, report, or memory update."
+                    "proposal, clarification questions, report, explainability, or memory update."
                 ),
                 reason="No matching orchestration intent.",
             )
@@ -209,8 +226,14 @@ class PlannerNode:
         if "proposal" in query_lower or "draft" in query_lower:
             return "proposal"
 
+        if "clarification" in query_lower or "question" in query_lower:
+            return "clarification"
+
         if "report" in query_lower:
             return "report"
+
+        if "explainability" in query_lower or "explain" in query_lower:
+            return "explainability"
 
         if "memory" in query_lower or "remember" in query_lower:
             return "memory"

@@ -30,12 +30,12 @@
 
 # Phase 4 — Proposal & Decision Engine
 
-[ ] Pricing Engine
-[ ] Proposal Generator
-[ ] Report Generator
-[ ] Executive Summary Generator
-[ ] Clarification Question Generator
-[ ] Explainability Engine
+[x] Pricing Engine
+[x] Proposal Generator
+[x] Report Generator
+[x] Executive Summary Generator
+[x] Clarification Question Generator
+[x] Explainability Engine
 
 # Phase 5 — Application Layer
 

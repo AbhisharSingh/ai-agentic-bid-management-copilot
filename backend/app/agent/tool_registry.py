@@ -79,10 +79,15 @@ class ToolRegistry:
 
 
 def create_default_tool_registry() -> ToolRegistry:
+    from backend.app.tools.clarification import create_clarification_tool
     from backend.app.tools.company_knowledge import create_knowledge_tool
     from backend.app.tools.compliance import create_compliance_tool
+    from backend.app.tools.explainability import create_explainability_tool
     from backend.app.tools.gap_analysis import create_gap_tool
     from backend.app.tools.opportunity import create_opportunity_tool
+    from backend.app.tools.pricing import create_pricing_tool
+    from backend.app.tools.proposal import create_proposal_tool
+    from backend.app.tools.report_generator import create_report_tool
     from backend.app.tools.rfp_analysis import create_rfp_tool
     from backend.app.tools.risk import create_risk_tool
 
@@ -145,29 +150,47 @@ def create_default_tool_registry() -> ToolRegistry:
         (
             ToolSpec(
             name="pricing_tool",
-            description="Placeholder for future pricing estimation.",
-            required_inputs=["workspace_id", "opportunity_score"],
-            produced_outputs=["pricing_estimate"],
+            description="Pricing estimation.",
+            required_inputs=["workspace_id", "opportunity_score", "risk_report"],
+            produced_outputs=["pricing_estimate", "explainability"],
             ),
-            None,
+            create_pricing_tool(),
         ),
         (
             ToolSpec(
             name="proposal_tool",
-            description="Placeholder for future proposal generation.",
-            required_inputs=["workspace_id", "rfp_summary"],
-            produced_outputs=["proposal_draft"],
+            description="Proposal generation.",
+            required_inputs=["workspace_id", "rfp_summary", "compliance_matrix", "risk_report", "pricing_estimate"],
+            produced_outputs=["proposal_draft", "explainability"],
             ),
-            None,
+            create_proposal_tool(),
+        ),
+        (
+            ToolSpec(
+            name="clarification_tool",
+            description="Clarification question generation.",
+            required_inputs=["workspace_id", "rfp_summary", "compliance_matrix", "gap_analysis", "risk_report"],
+            produced_outputs=["clarification_questions"],
+            ),
+            create_clarification_tool(),
+        ),
+        (
+            ToolSpec(
+            name="explainability_tool",
+            description="Explainability layer for recommendations.",
+            required_inputs=["workspace_id", "reasoning"],
+            produced_outputs=["explainability"],
+            ),
+            create_explainability_tool(),
         ),
         (
             ToolSpec(
             name="report_tool",
-            description="Placeholder for future report generation.",
-            required_inputs=["workspace_id"],
-            produced_outputs=["report_path"],
+            description="Structured report generation.",
+            required_inputs=["workspace_id", "rfp_summary"],
+            produced_outputs=["report_bundle", "explainability"],
             ),
-            None,
+            create_report_tool(),
         ),
         (
             ToolSpec(
